@@ -16,5 +16,9 @@ urlpatterns = [
 if settings.AI_ASSIST_ENABLED:
     urlpatterns.append(path("ai/", include("apps.ai_assist.urls")))
 
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+if settings.DEBUG or getattr(settings, "SERVE_MEDIA_FILES", False):
+    urlpatterns += static(
+        settings.MEDIA_URL,
+        document_root=settings.MEDIA_ROOT,
+        insecure=not settings.DEBUG,
+    )
