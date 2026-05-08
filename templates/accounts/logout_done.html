@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}ログアウト完了 | Portfolio{% endblock %}
+
+{% block content %}
+<section class="empty-state">
+  <h1 class="h3 mb-3">ログアウトしました</h1>
+  <p class="text-muted mb-4">投稿一覧の閲覧、または再ログインができます。</p>
+  <div class="d-flex flex-wrap justify-content-center gap-2">
+    <a class="btn btn-primary" href="{% url 'portfolio:post_list' %}">投稿一覧を見る</a>
+    <a class="btn btn-outline-primary" href="{% url 'accounts:login' %}">ログイン</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}{{ post.title }} | Portfolio{% endblock %}
+
+{% block content %}
+<article class="post-detail">
+  <div class="post-detail-header">
+    <div>
+      <p class="text-muted small mb-1">Work Detail</p>
+      <h1 class="h2 mb-2">{{ post.title }}</h1>
+      <div class="detail-meta text-muted small">
+        {% if post.work_type == "image" %}
+          <span class="badge text-bg-primary">画像作品</span>
+        {% elif post.work_type == "app" %}
+          <span class="badge text-bg-success">アプリ作品</span>
+        {% else %}
+          <span class="badge text-bg-secondary">種別未設定</span>
+        {% endif %}
+        <span>投稿者: {{ post.author }}</span>
+        {% if post.created_at %}
+          <span class="mx-2">/</span>
+          <span>{{ post.created_at|date:"Y.m.d" }}</span>
+        {% endif %}
+        {% if post.is_public == False %}
+          <span class="badge text-bg-secondary ms-2">非公開</span>
+        {% endif %}
+      </div>
+      {% if post.author.profile.bio %}
+        <p class="mt-3 mb-0 text-muted">{{ post.author.profile.bio }}</p>
+      {% endif %}
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      {% if can_edit %}
+        <a class="btn btn-outline-primary" href="{% url 'portfolio:post_edit' post.pk %}">編集</a>
+        <a class="btn btn-outline-danger" href="{% url 'portfolio:post_delete' post.pk %}">削除</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if post.work_type == "image" and post.image %}
+    <section class="post-detail-media image-work-media" aria-label="画像作品プレビュー">
+      <img src="{{ post.image.url }}" alt="{{ post.title }}">
+    </section>
+  {% endif %}
+
+  {% if post.work_type == "app" %}
+    <section class="content-section app-work-panel">
+      <div>
+        <p class="text-muted small mb-1">Application Demo</p>
+        <h2 class="h5 mb-2">アプリ作品の確認</h2>
+        <p class="text-muted mb-0">企業閲覧者は、デモURL、提出ファイル、説明文から機能と完成度を確認できます。</p>
+      </div>
+      <div class="app-link-row">
+        {% if post.external_url %}
+          <a class="btn btn-success" href="{{ post.external_url }}" target="_blank" rel="noopener">デモを開く</a>
+        {% endif %}
+        {% if post.file %}
+          <a class="btn btn-outline-secondary" href="{{ post.file.url }}">提出ファイルを開く</a>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="app-preview-frame" aria-label="アプリ作品プレビュー">
+      <div class="app-preview-toolbar">
+        <span></span>
+        <span></span>
+        <span></span>
+        <div class="app-preview-address">
+          {% if post.external_url %}{{ post.external_url }}{% else %}デモURL未設定{% endif %}
+        </div>
+      </div>
+      <div class="app-preview-body">
+        <div>
+          <p class="text-muted small mb-1">確認ポイント</p>
+          <h2 class="h5 mb-3">このアプリで確認できること</h2>
+          <ul class="app-preview-list">
+            <li>どんな課題を解決するアプリか</li>
+            <li>主要機能と操作導線が説明文から分かるか</li>
+            <li>デモURLまたは提出ファイルから実物に到達できるか</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  {% elif post.work_type == "image" and not post.image %}
+    <div class="post-detail-media">
+      <div class="post-card-placeholder">画像未登録</div>
+    </div>
+  {% endif %}
+
+  <section class="content-section">
+    <h2 class="h5">作品説明</h2>
+    <div class="post-description">
+      {{ post.description|linebreaks }}
+    </div>
+  </section>
+
+</article>
+{% endblock %}

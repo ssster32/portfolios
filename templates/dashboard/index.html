@@ -1,0 +1,71 @@
+{% extends "dashboard/_base.html" %}
+
+{% block title %}管理トップ{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between gap-3 align-items-md-center mb-4">
+  <div>
+    <h1 class="h3 mb-1">管理トップ</h1>
+    <p class="text-muted mb-0">ユーザーと投稿の確認導線をここから始めます。</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="{% url 'dashboard:user_list' %}">ユーザー一覧</a>
+    <a class="btn btn-primary" href="{% url 'dashboard:post_list' %}">投稿一覧</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="text-muted small">ユーザー</div>
+        <div class="display-6">{{ user_count }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="text-muted small">投稿</div>
+        <div class="display-6">{{ post_count }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="text-muted small">公開中</div>
+        <div class="display-6">{{ public_post_count }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="text-muted small">非公開</div>
+        <div class="display-6">{{ private_post_count }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <h2 class="h5 mb-0">最近の投稿</h2>
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard:post_list' %}">すべて見る</a>
+  </div>
+  <div class="list-group list-group-flush">
+    {% for post in recent_posts %}
+      <a class="list-group-item list-group-item-action" href="{% url 'dashboard:post_detail' post.pk %}">
+        <div class="d-flex justify-content-between gap-3">
+          <span class="fw-semibold">{{ post.title }}</span>
+          <span class="text-muted small">{{ post.created_at|date:"Y/m/d H:i" }}</span>
+        </div>
+        <div class="text-muted small">{{ post.author.username }} / {% if post.is_public %}公開{% else %}非公開{% endif %}</div>
+      </a>
+    {% empty %}
+      <div class="list-group-item text-muted">投稿はまだありません。</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

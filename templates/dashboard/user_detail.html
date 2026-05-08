@@ -1,0 +1,59 @@
+{% extends "dashboard/_base.html" %}
+
+{% block title %}ユーザー詳細{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between gap-3 align-items-md-start mb-4">
+  <div>
+    <h1 class="h3 mb-1">{{ target_user.username }}</h1>
+    <p class="text-muted mb-0">{{ target_user.email|default:"メール未登録" }}</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'dashboard:user_list' %}">ユーザー一覧へ戻る</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="text-muted small">投稿数</div>
+        <div class="h2 mb-0">{{ target_user.post_count }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="text-muted small">公開中</div>
+        <div class="h2 mb-0">{{ target_user.public_post_count }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="text-muted small">非公開</div>
+        <div class="h2 mb-0">{{ target_user.private_post_count }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header bg-white">
+    <h2 class="h5 mb-0">投稿</h2>
+  </div>
+  <div class="list-group list-group-flush">
+    {% for post in posts %}
+      <a class="list-group-item list-group-item-action" href="{% url 'dashboard:post_detail' post.pk %}">
+        <div class="d-flex justify-content-between gap-3">
+          <span class="fw-semibold">{{ post.title }}</span>
+          <span class="text-muted small">{{ post.updated_at|date:"Y/m/d H:i" }}</span>
+        </div>
+        <span class="badge {% if post.is_public %}text-bg-success{% else %}text-bg-secondary{% endif %}">{% if post.is_public %}公開{% else %}非公開{% endif %}</span>
+      </a>
+    {% empty %}
+      <div class="list-group-item text-muted">このユーザーの投稿はまだありません。</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

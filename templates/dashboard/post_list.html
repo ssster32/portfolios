@@ -1,0 +1,94 @@
+{% extends "dashboard/_base.html" %}
+
+{% block title %}投稿一覧{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between gap-3 align-items-md-center mb-4">
+  <div>
+    <h1 class="h3 mb-1">投稿一覧</h1>
+    <p class="text-muted mb-0">公開状態やキーワードで確認対象を絞り込みます。</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'dashboard:index' %}">管理トップ</a>
+</div>
+
+<form class="card card-body mb-3" method="get">
+  <div class="row g-2">
+    <div class="col-md-4">
+      <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="タイトル、本文、投稿者で検索">
+    </div>
+    <div class="col-md-3">
+      <select class="form-select" name="visibility">
+        <option value="" {% if not visibility %}selected{% endif %}>すべて</option>
+        <option value="public" {% if visibility == "public" %}selected{% endif %}>公開中</option>
+        <option value="private" {% if visibility == "private" %}selected{% endif %}>非公開</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select class="form-select" name="work_type">
+        <option value="" {% if not work_type %}selected{% endif %}>作品種別すべて</option>
+        {% for value, label in work_type_choices %}
+          <option value="{{ value }}" {% if work_type == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-grid">
+      <button class="btn btn-primary" type="submit">絞り込む</button>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>タイトル</th>
+          <th>投稿者</th>
+          <th>作品種別</th>
+          <th>状態</th>
+          <th>添付</th>
+          <th>更新日</th>
+          <th class="text-end">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for post in posts %}
+          <tr>
+            <td class="fw-semibold">{{ post.title }}</td>
+            <td><a href="{% url 'dashboard:user_detail' post.author.pk %}">{{ post.author.username }}</a></td>
+            <td>
+              <span class="badge {% if post.work_type == work_type_image %}text-bg-info{% else %}text-bg-warning{% endif %}">
+                {{ post.get_work_type_display }}
+              </span>
+            </td>
+            <td><span class="badge {% if post.is_public %}text-bg-success{% else %}text-bg-secondary{% endif %}">{% if post.is_public %}公開{% else %}非公開{% endif %}</span></td>
+            <td>
+              {% if post.image %}
+                <span class="badge text-bg-light">画像</span>
+              {% endif %}
+              {% if post.file %}
+                <span class="badge text-bg-light">ファイル</span>
+              {% endif %}
+              {% if post.external_url %}
+                <span class="badge text-bg-light">URL</span>
+              {% endif %}
+              {% if not post.image and not post.file and not post.external_url %}
+                <span class="text-muted">なし</span>
+              {% endif %}
+            </td>
+            <td>{{ post.updated_at|date:"Y/m/d H:i" }}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard:post_detail' post.pk %}">詳細</a>
+              <a class="btn btn-sm btn-outline-danger" href="{% url 'dashboard:post_delete' post.pk %}">削除</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td class="text-muted" colspan="7">投稿はありません。</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

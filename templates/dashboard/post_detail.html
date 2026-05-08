@@ -1,0 +1,113 @@
+{% extends "dashboard/_base.html" %}
+
+{% block title %}投稿詳細{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between gap-3 align-items-md-start mb-4">
+  <div>
+    <h1 class="h3 mb-1">{{ post.title }}</h1>
+    <p class="text-muted mb-0">
+      <a href="{% url 'dashboard:user_detail' post.author.pk %}">{{ post.author.username }}</a>
+      / {{ post.updated_at|date:"Y/m/d H:i" }}
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'dashboard:post_list' %}">投稿一覧へ戻る</a>
+    <a class="btn btn-outline-danger" href="{% url 'dashboard:post_delete' post.pk %}">削除確認</a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <span class="badge {% if post.work_type == 'image' %}text-bg-info{% else %}text-bg-warning{% endif %}">
+        {{ post.get_work_type_display }}
+      </span>
+      <span class="badge {% if post.is_public %}text-bg-success{% else %}text-bg-secondary{% endif %}">{% if post.is_public %}公開{% else %}非公開{% endif %}</span>
+    </div>
+    <p class="mb-0" style="white-space: pre-wrap;">{{ post.description }}</p>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header bg-white">
+        <h2 class="h5 mb-0">ユーザー投稿の確認</h2>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">投稿者</dt>
+          <dd class="col-sm-8"><a href="{% url 'dashboard:user_detail' post.author.pk %}">{{ post.author.username }}</a></dd>
+          <dt class="col-sm-4">作品種別</dt>
+          <dd class="col-sm-8">{{ post.get_work_type_display }}</dd>
+          <dt class="col-sm-4">作成日</dt>
+          <dd class="col-sm-8">{{ post.created_at|date:"Y/m/d H:i" }}</dd>
+          <dt class="col-sm-4">更新日</dt>
+          <dd class="col-sm-8">{{ post.updated_at|date:"Y/m/d H:i" }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header bg-white">
+        <h2 class="h5 mb-0">企業閲覧公開の確認</h2>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">公開状態</dt>
+          <dd class="col-sm-8">{% if post.is_public %}<span class="badge text-bg-success">企業閲覧に公開中</span>{% else %}<span class="badge text-bg-secondary">非公開</span>{% endif %}</dd>
+          <dt class="col-sm-4">説明文</dt>
+          <dd class="col-sm-8">{% if post.description %}入力あり{% else %}<span class="text-danger">未入力</span>{% endif %}</dd>
+          <dt class="col-sm-4">確認導線</dt>
+          <dd class="col-sm-8">
+            {% if post.work_type == "image" %}
+              画像プレビューと説明文を確認
+            {% else %}
+              デモURLまたは提出ファイルを確認
+            {% endif %}
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header bg-white">
+    <h2 class="h5 mb-0">{% if post.work_type == "image" %}画像作品の確認項目{% else %}アプリ作品の確認項目{% endif %}</h2>
+  </div>
+  <div class="card-body">
+    {% if post.work_type == "image" %}
+      {% if post.image %}
+        <div class="mb-3">
+          <img class="img-fluid rounded border" src="{{ post.image.url }}" alt="{{ post.title }}">
+        </div>
+      {% else %}
+        <div class="alert alert-warning" role="alert">画像作品ですが、画像ファイルが登録されていません。</div>
+      {% endif %}
+      <dl class="row mb-0">
+        <dt class="col-sm-3">画像ファイル</dt>
+        <dd class="col-sm-9">{% if post.image %}<a href="{{ post.image.url }}">{{ post.image.name }}</a>{% else %}<span class="text-danger">未登録</span>{% endif %}</dd>
+        <dt class="col-sm-3">補助ファイル</dt>
+        <dd class="col-sm-9">{% if post.file %}<a href="{{ post.file.url }}">{{ post.file.name }}</a>{% else %}<span class="text-muted">なし</span>{% endif %}</dd>
+        <dt class="col-sm-3">関連 URL</dt>
+        <dd class="col-sm-9">{% if post.external_url %}<a href="{{ post.external_url }}">{{ post.external_url }}</a>{% else %}<span class="text-muted">なし</span>{% endif %}</dd>
+      </dl>
+    {% else %}
+      <dl class="row mb-0">
+        <dt class="col-sm-3">デモ / 公開 URL</dt>
+        <dd class="col-sm-9">{% if post.external_url %}<a href="{{ post.external_url }}" target="_blank" rel="noopener">{{ post.external_url }}</a>{% else %}<span class="text-danger">未登録</span>{% endif %}</dd>
+        <dt class="col-sm-3">提出ファイル</dt>
+        <dd class="col-sm-9">{% if post.file %}<a href="{{ post.file.url }}">{{ post.file.name }}</a>{% else %}<span class="text-muted">なし</span>{% endif %}</dd>
+        <dt class="col-sm-3">代表画像</dt>
+        <dd class="col-sm-9">{% if post.image %}<a href="{{ post.image.url }}">{{ post.image.name }}</a>{% else %}<span class="text-muted">なし</span>{% endif %}</dd>
+      </dl>
+      {% if not post.external_url %}
+        <div class="alert alert-warning mt-3 mb-0" role="alert">アプリ作品ですが、企業閲覧者が動作確認できるURLが登録されていません。</div>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

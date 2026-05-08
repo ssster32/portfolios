@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}{% if object %}投稿編集{% else %}投稿作成{% endif %} | Portfolio{% endblock %}
+
+{% block content %}
+<div class="form-layout">
+  <section class="form-panel">
+    <div class="mb-4">
+      <p class="text-muted small mb-1">Work Form</p>
+      <h1 class="h3 mb-2">{% if object %}投稿編集{% else %}投稿作成{% endif %}</h1>
+      <p class="text-muted mb-0">作品種別に合わせて、企業閲覧者が見やすい情報を登録します。</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger" role="alert">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <section class="form-section">
+        <h2 class="h5 mb-3">作品種別</h2>
+        <label class="form-label" for="{{ form.work_type.id_for_label }}">作品種別</label>
+        {{ form.work_type }}
+        <div class="form-text">画像作品は見た目を、アプリ作品はデモURLや提出ファイルを中心に見せます。</div>
+        {% for error in form.work_type.errors %}
+          <div class="invalid-feedback d-block">{{ error }}</div>
+        {% endfor %}
+      </section>
+
+      <section class="form-section">
+        <h2 class="h5 mb-3">共通情報</h2>
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.title.id_for_label }}">作品タイトル</label>
+          {{ form.title }}
+          {% for error in form.title.errors %}
+            <div class="invalid-feedback d-block">{{ error }}</div>
+          {% endfor %}
+        </div>
+        <div class="mb-0">
+          <label class="form-label" for="{{ form.description.id_for_label }}">作品説明</label>
+          {{ form.description }}
+          <div class="form-text">企業閲覧者が、制作意図、使い方、工夫した点を短時間で把握できるように書きます。</div>
+          {% for error in form.description.errors %}
+            <div class="invalid-feedback d-block">{{ error }}</div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <div class="work-type-form-grid">
+        <section class="form-section work-type-form-section" data-work-type-panel="image">
+          <div class="work-type-section-heading">
+            <span class="badge text-bg-primary">画像作品</span>
+            <h2 class="h5 mb-1">画像で見せる作品</h2>
+            <p class="text-muted mb-0">デザイン、イラスト、画面キャプチャなど、見た目を主役にする作品向けです。</p>
+          </div>
+          <div class="mb-0">
+            <label class="form-label" for="{{ form.image.id_for_label }}">代表画像</label>
+            {{ form.image }}
+            <div class="form-text">画像作品では必須です。企業閲覧者に最初に見せたい画像を登録します。</div>
+            {% for error in form.image.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="form-section work-type-form-section" data-work-type-panel="app">
+          <div class="work-type-section-heading">
+            <span class="badge text-bg-success">アプリ作品</span>
+            <h2 class="h5 mb-1">動かして見せる作品</h2>
+            <p class="text-muted mb-0">Web アプリ、成果物ファイル、デモ URL など、動作確認が主役の作品向けです。</p>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.external_url.id_for_label }}">公開URL・デモURL</label>
+            {{ form.external_url }}
+            <div class="form-text">アプリ作品では必須です。企業閲覧者が実物を確認できるURLを入力します。</div>
+            {% for error in form.external_url.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="mb-0">
+            <label class="form-label" for="{{ form.file.id_for_label }}">提出ファイル</label>
+            {{ form.file }}
+            <div class="form-text">補足資料、ソース、配布ファイルがある場合に登録します。</div>
+            {% for error in form.file.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+          </div>
+        </section>
+      </div>
+
+      <section class="form-section">
+        <h2 class="h5 mb-3">公開設定</h2>
+        <div class="form-check">
+          {{ form.is_public }}
+          <label class="form-check-label" for="{{ form.is_public.id_for_label }}">公開する</label>
+        </div>
+        <div class="form-text">公開すると、企業閲覧者を含む未ログイン閲覧者にも表示されます。</div>
+        {% for error in form.is_public.errors %}
+          <div class="invalid-feedback d-block">{{ error }}</div>
+        {% endfor %}
+      </section>
+
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">
+          {% if object %}更新する{% else %}投稿する{% endif %}
+        </button>
+        {% if cancel_url %}
+          <a class="btn btn-outline-secondary" href="{{ cancel_url }}">キャンセル</a>
+        {% elif object %}
+          <a class="btn btn-outline-secondary" href="{% url 'portfolio:post_detail' object.pk %}">キャンセル</a>
+        {% else %}
+          <a class="btn btn-outline-secondary" href="{% url 'portfolio:post_list' %}">キャンセル</a>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

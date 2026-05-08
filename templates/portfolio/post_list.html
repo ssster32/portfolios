@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}投稿一覧 | Portfolio{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="text-muted small mb-1">Works</p>
+    <h1 class="h2 mb-2">投稿一覧</h1>
+    <p class="text-muted mb-0">企業閲覧者は、画像作品とアプリ作品を切り替えて確認できます。</p>
+  </div>
+  {% if user.is_authenticated %}
+    <a class="btn btn-primary" href="{% url 'portfolio:post_create' %}">新規投稿</a>
+  {% endif %}
+</div>
+
+<div class="work-type-filter" aria-label="作品種別フィルタ">
+  <a class="btn btn-sm {% if not work_type %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'portfolio:post_list' %}{% if query %}?q={{ query|urlencode }}{% endif %}">すべて</a>
+  {% for value, label in work_type_choices %}
+    <a class="btn btn-sm {% if work_type == value %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'portfolio:post_list' %}?work_type={{ value }}{% if query %}&q={{ query|urlencode }}{% endif %}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+<form class="card card-body search-panel mb-4" method="get">
+  {% if work_type %}
+    <input type="hidden" name="work_type" value="{{ work_type }}">
+  {% endif %}
+  <div class="row g-2 align-items-end">
+    <div class="col-lg-9">
+      <label class="form-label" for="post-search-query">検索</label>
+      <input
+        class="form-control"
+        id="post-search-query"
+        type="search"
+        name="q"
+        value="{{ query }}"
+        placeholder="作品タイトル、作品説明、ユーザー名、ユーザー紹介文で検索"
+      >
+      <div class="form-text">企業閲覧者は、作品名だけでなく投稿ユーザー名や紹介文でも探せます。</div>
+    </div>
+    <div class="col-lg-3 d-grid">
+      <button class="btn btn-primary" type="submit">検索する</button>
+    </div>
+  </div>
+</form>
+
+{% if posts %}
+  <div class="post-grid">
+    {% for post in posts %}
+      <article class="post-card">
+        <a class="post-card-media" href="{% url 'portfolio:post_detail' post.pk %}" aria-label="{{ post.title }}の詳細">
+          {% if post.work_type == "image" and post.image %}
+            <img src="{{ post.image.url }}" alt="{{ post.title }}">
+          {% elif post.work_type == "app" %}
+            <div class="post-card-placeholder app-work-preview">
+              <span class="work-type-mark">APP</span>
+              <span>デモ確認</span>
+            </div>
+          {% else %}
+            <div class="post-card-placeholder">No Image</div>
+          {% endif %}
+        </a>
+        <div class="post-card-body">
+          <div class="d-flex justify-content-between gap-2 mb-2">
+            <span class="badge text-bg-light">{{ post.author }}</span>
+            {% if post.work_type == "image" %}
+              <span class="badge text-bg-primary">画像作品</span>
+            {% elif post.work_type == "app" %}
+              <span class="badge text-bg-success">アプリ作品</span>
+            {% else %}
+              <span class="badge text-bg-secondary">種別未設定</span>
+            {% endif %}
+          </div>
+          {% if post.is_public == False %}
+            <div class="mb-2">
+              <span class="badge text-bg-secondary">非公開</span>
+            </div>
+          {% endif %}
+          <h2 class="h5 post-card-title">
+            <a href="{% url 'portfolio:post_detail' post.pk %}">{{ post.title }}</a>
+          </h2>
+          {% if post.author.profile.bio %}
+            <p class="post-card-author text-muted mb-2">
+              {{ post.author.profile.bio|truncatewords:16 }}
+            </p>
+          {% endif %}
+          <p class="post-card-text text-muted">
+            {{ post.description|default:"説明文はまだありません。"|truncatewords:28 }}
+          </p>
+          {% if post.work_type == "app" %}
+            <div class="app-card-summary">
+              {% if post.external_url %}
+                <span class="status-dot status-dot-ready"></span>デモURLあり
+              {% else %}
+                <span class="status-dot"></span>デモURL未設定
+              {% endif %}
+              {% if post.file %}
+                <span class="status-dot status-dot-ready"></span>提出ファイルあり
+              {% endif %}
+            </div>
+            <div class="post-card-actions">
+              {% if post.external_url %}
+                <a href="{{ post.external_url }}" target="_blank" rel="noopener">デモを開く</a>
+              {% endif %}
+              {% if post.file %}
+                <a href="{{ post.file.url }}">ファイル</a>
+              {% endif %}
+            </div>
+          {% endif %}
+          <div class="post-card-meta">
+            <span>{{ post.created_at|date:"Y.m.d" }}</span>
+            <a href="{% url 'portfolio:post_detail' post.pk %}">詳細</a>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  {% if is_paginated %}
+    <nav class="mt-4" aria-label="投稿一覧ページ">
+      <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">前へ</a>
+          </li>
+        {% endif %}
+        <li class="page-item active" aria-current="page">
+          <span class="page-link">{{ page_obj.number }}</span>
+        </li>
+        {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}">次へ</a>
+          </li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% endif %}
+{% else %}
+  <section class="empty-state">
+    <h2 class="h4 mb-2">
+      {% if query %}
+        検索条件に一致する作品はありません
+      {% elif user.is_authenticated %}
+        投稿はまだありません
+      {% else %}
+        公開中の作品はまだありません
+      {% endif %}
+    </h2>
+    <p class="text-muted mb-4">
+      {% if query %}
+        作品名、作品説明、ユーザー名、紹介文を変えてもう一度検索してください。
+      {% elif user.is_authenticated %}
+        最初の作品投稿を作成できます。
+      {% else %}
+        企業閲覧者は、公開された作品をログインなしで確認できます。
+      {% endif %}
+    </p>
+    {% if user.is_authenticated %}
+      <a class="btn btn-primary" href="{% url 'portfolio:post_create' %}">新規投稿</a>
+    {% else %}
+      <a class="btn btn-outline-primary" href="{% url 'accounts:login' %}">ログイン</a>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}

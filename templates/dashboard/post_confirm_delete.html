@@ -1,0 +1,59 @@
+{% extends "dashboard/_base.html" %}
+
+{% block title %}投稿削除確認{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card border-danger">
+      <div class="card-header bg-danger text-white">
+        <h1 class="h4 mb-0">投稿削除確認</h1>
+      </div>
+      <div class="card-body">
+        <p class="mb-3">次の投稿を削除します。内容を確認してください。</p>
+        <dl class="row">
+          <dt class="col-sm-3">タイトル</dt>
+          <dd class="col-sm-9">{{ post.title }}</dd>
+          <dt class="col-sm-3">投稿者</dt>
+          <dd class="col-sm-9">{{ post.author.username }}</dd>
+          <dt class="col-sm-3">作品種別</dt>
+          <dd class="col-sm-9">{{ post.get_work_type_display }}</dd>
+          <dt class="col-sm-3">状態</dt>
+          <dd class="col-sm-9">
+            {% if post.is_public %}
+              <span class="badge text-bg-success">公開中</span>
+            {% else %}
+              <span class="badge text-bg-secondary">非公開</span>
+            {% endif %}
+          </dd>
+          <dt class="col-sm-3">添付</dt>
+          <dd class="col-sm-9">
+            {% if post.image %}
+              <span class="badge text-bg-light">画像</span>
+            {% endif %}
+            {% if post.file %}
+              <span class="badge text-bg-light">ファイル</span>
+            {% endif %}
+            {% if post.external_url %}
+              <span class="badge text-bg-light">URL</span>
+            {% endif %}
+            {% if not post.image and not post.file and not post.external_url %}
+              <span class="text-muted">なし</span>
+            {% endif %}
+          </dd>
+        </dl>
+        {% if post.is_public %}
+          <div class="alert alert-warning" role="alert">
+            公開中の投稿です。削除すると企業閲覧側からも確認できなくなります。
+          </div>
+        {% endif %}
+        <form method="post" class="d-flex gap-2 justify-content-end">
+          {% csrf_token %}
+          <a class="btn btn-outline-secondary" href="{% url 'dashboard:post_detail' post.pk %}">キャンセル</a>
+          <button class="btn btn-danger" type="submit">削除する</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
