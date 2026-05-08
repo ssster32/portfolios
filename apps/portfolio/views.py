@@ -1,4 +1,7 @@
+import base64
+
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.http import Http404, HttpResponse
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
@@ -6,6 +9,23 @@ from .forms import PostForm
 from .models import Post
 from .permissions import can_delete_post, can_edit_post
 from .selectors import filter_by_search_query, filter_by_work_type, posts_visible_to
+
+
+def post_image(request, pk):
+    try:
+        post = posts_visible_to(request.user).get(pk=pk)
+    except Post.DoesNotExist as exc:
+        raise Http404("Image not found") from exc
+
+    if not post.image_data or not post.image_content_type:
+        raise Http404("Image not stored in database")
+
+    try:
+        image_bytes = base64.b64decode(post.image_data)
+    except ValueError as exc:
+        raise Http404("Invalid image data") from exc
+
+    return HttpResponse(image_bytes, content_type=post.image_content_type)
 
 
 class PostListView(ListView):

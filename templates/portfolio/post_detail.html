@@ -37,9 +37,9 @@
     </div>
   </div>
 
-  {% if post.work_type == "image" and post.image_data_uri %}
+  {% if post.work_type == "image" and post.image_data %}
     <section class="post-detail-media image-work-media" aria-label="画像作品プレビュー">
-      <img src="{{ post.image_data_uri }}" alt="{{ post.title }}">
+      <img src="{% url 'portfolio:post_image' post.pk %}" alt="{{ post.title }}">
     </section>
   {% elif post.work_type == "image" and post.image %}
     <section class="post-detail-media image-work-media" aria-label="画像作品プレビュー">
