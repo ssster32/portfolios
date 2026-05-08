@@ -1,3 +1,5 @@
+import base64
+
 from django import forms
 
 from .models import Post
@@ -33,3 +35,17 @@ class PostForm(forms.ModelForm):
             "external_url": "アプリ作品では提出ファイルがない場合に必須です。公開中のアプリ、デモ、リポジトリなどのURLを入力してください。",
             "is_public": "オンにすると未ログインの企業閲覧者にも表示されます。",
         }
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        image = self.cleaned_data.get("image")
+
+        if image and hasattr(image, "read"):
+            instance.image_content_type = getattr(image, "content_type", "") or "application/octet-stream"
+            instance.image_data = base64.b64encode(image.read()).decode("ascii")
+            image.seek(0)
+
+        if commit:
+            instance.save()
+            self.save_m2m()
+        return instance

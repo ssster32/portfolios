@@ -22,6 +22,8 @@ class Post(models.Model):
     title = models.CharField(max_length=120)
     description = models.TextField()
     image = models.FileField(upload_to="portfolio/images/", blank=True)
+    image_data = models.TextField(blank=True)
+    image_content_type = models.CharField(max_length=100, blank=True)
     file = models.FileField(upload_to="portfolio/files/", blank=True)
     external_url = models.URLField(blank=True)
     is_public = models.BooleanField(default=True)
@@ -36,6 +38,12 @@ class Post(models.Model):
 
     def get_absolute_url(self):
         return reverse("portfolio:post_detail", kwargs={"pk": self.pk})
+
+    @property
+    def image_data_uri(self):
+        if self.image_data and self.image_content_type:
+            return f"data:{self.image_content_type};base64,{self.image_data}"
+        return ""
 
     def clean(self):
         errors = {}

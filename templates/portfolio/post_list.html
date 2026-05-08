@@ -49,7 +49,9 @@
     {% for post in posts %}
       <article class="post-card">
         <a class="post-card-media" href="{% url 'portfolio:post_detail' post.pk %}" aria-label="{{ post.title }}の詳細">
-          {% if post.work_type == "image" and post.image %}
+          {% if post.work_type == "image" and post.image_data_uri %}
+            <img src="{{ post.image_data_uri }}" alt="{{ post.title }}">
+          {% elif post.work_type == "image" and post.image %}
             <img src="{{ post.image.url }}" alt="{{ post.title }}">
           {% elif post.work_type == "app" %}
             <div class="post-card-placeholder app-work-preview">
